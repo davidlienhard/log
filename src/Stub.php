@@ -64,7 +64,9 @@ class Stub implements LogInterface
      */
     public function write(string $text, bool $nl = true, bool $date = true) : bool
     {
-        echo ($date ? date("d.m.y H:i:s")." " : "").$text.($nl ? "\n" : "");
+        if (!$this->silent) {
+            echo ($date ? date("d.m.y H:i:s")." " : "").$text.($nl ? "\n" : "");
+        }
 
         return true;
     }
