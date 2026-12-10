@@ -4,6 +4,7 @@ namespace DavidLienhard;
 
 use DavidLienhard\Log\Log;
 use DavidLienhard\Log\LogInterface;
+use DavidLienhard\Log\Stub;
 use PHPUnit\Framework\TestCase;
 
 define("TEMP_DIR", sys_get_temp_dir().DIRECTORY_SEPARATOR);
@@ -117,5 +118,19 @@ class ScriptLogTest extends TestCase
         $log = new Log(TEMP_DIR."testfile_".rand(0, 10000).".log.gz");
         $log->silent(false);
         $this->assertTrue(true);
+    }
+
+
+    /**
+     * @covers \DavidLienhard\Log\Stub::write()
+     * @covers \DavidLienhard\Log\Stub::silent()
+    */
+    public function testStubCanWriteSilently() : void
+    {
+        $log = new Stub(TEMP_DIR."testfile_".rand(0, 10000).".log");
+        $log->silent(true);
+
+        $this->expectOutputString("");
+        $this->assertTrue($log->write("test"));
     }
 }
