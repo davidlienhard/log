@@ -240,7 +240,12 @@ class Log implements LogInterface
      */
     private function gzip() : bool
     {
-        $temp = sys_get_temp_dir().DIRECTORY_SEPARATOR.rand(0, 99999).".gz";
+        $temp = tempnam(sys_get_temp_dir(), "davidlienhard-log-");
+
+        if ($temp === false) {
+            return false;
+        }
+
         $source = $this->file;
         $destination = strtolower(substr($source, -3, 3)) === ".gz" ? $source : $source.".gz";
         $mode = "wb9";
@@ -248,12 +253,15 @@ class Log implements LogInterface
         $fp_out = gzopen($temp, $mode);
 
         if ($fp_out === false) {
+            unlink($temp);
             return false;
         }
 
         $fp_in = fopen($source, "rb");
 
         if ($fp_in === false) {
+            gzclose($fp_out);
+            unlink($temp);
             return false;
         }
 
@@ -269,6 +277,7 @@ class Log implements LogInterface
         }
 
         if (!rename($temp, $destination)) {
+            unlink($temp);
             return false;
         }
 
